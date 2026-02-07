@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orçamento Automático - BCC</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #1a3a1a; --accent: #2d5a2d; --gold: #d4af37; --dark: #0a0a0a; --white: #ffffff; }
+        body { font-family: 'Work Sans', sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; padding: 2rem 1rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .logo { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1rem; }
+        .logo svg { width: 60px; height: 60px; }
+        .logo-text { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 700; color: var(--primary); }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--dark); margin-bottom: 0.5rem; }
+        .header p { color: #666; font-size: 1.1rem; }
+        .card { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 1.5rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; font-weight: 600; color: var(--dark); margin-bottom: 0.5rem; font-size: 0.95rem; }
+        select, input[type="date"], input[type="time"] { width: 100%; padding: 0.875rem; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem; font-family: 'Work Sans', sans-serif; transition: all 0.3s ease; }
+        select:focus, input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26, 58, 26, 0.1); }
+        .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .btn { width: 100%; padding: 1.2rem; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; font-family: 'Work Sans', sans-serif; text-decoration: none; display: block; text-align: center; }
+        .btn-primary { background: var(--primary); color: white; margin-bottom: 1rem; }
+        .btn-primary:hover { background: var(--accent); transform: translateY(-2px); box-shadow: 0 5px 20px rgba(26, 58, 26, 0.3); }
+        .btn-secondary { background: white; color: var(--primary); border: 2px solid var(--primary); }
+        .btn-secondary:hover { background: var(--primary); color: white; }
+        .result { display: none; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; padding: 2rem; border-radius: 12px; margin-bottom: 1.5rem; }
+        .result.show { display: block; animation: slideIn 0.5s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .result h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 1.5rem; text-align: center; }
+        .breakdown { background: rgba(255, 255, 255, 0.1); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; }
+        .breakdown-item { display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+        .breakdown-item:last-child { border-bottom: none; }
+        .breakdown-label { font-weight: 500; }
+        .breakdown-value { font-weight: 700; }
+        .total { background: rgba(255, 255, 255, 0.2); padding: 1.5rem; border-radius: 8px; text-align: center; margin-bottom: 1.5rem; }
+        .total-label { font-size: 1rem; margin-bottom: 0.5rem; opacity: 0.9; }
+        .total-value { font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 700; }
+        .alert { background: #fff3cd; color: #856404; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid #ffc107; }
+        .info-box { background: #e8f5e9; padding: 1.5rem; border-radius: 8px; margin-top: 2rem; border-left: 4px solid var(--accent); }
+        .info-box h3 { color: var(--primary); margin-bottom: 0.5rem; font-size: 1.1rem; }
+        .info-box ul { margin-left: 1.5rem; color: #2e7d32; }
+        .info-box li { margin-bottom: 0.3rem; }
+        @media (max-width: 640px) {
+            body { padding: 1rem 0.5rem; }
+            .card { padding: 1.5rem; }
+            .header h1 { font-size: 1.5rem; }
+            .logo-text { font-size: 2rem; }
+            .time-grid { grid-template-columns: 1fr; }
+            .total-value { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M 60 80 L 60 120 L 100 120 L 100 100 L 140 100 L 140 120 L 100 120" fill="none" stroke="#1a3a1a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="logo-text">BCC</span>
+            </div>
+            <h1>Orçamento Automático</h1>
+            <p>Calcule o valor da sua reserva em segundos</p>
+        </div>
+        <div class="card">
+            <form id="orcamentoForm">
+                <div class="form-group">
+                    <label for="sala">Selecione a Sala</label>
+                    <select id="sala" required>
+                        <option value="">-- Escolha uma sala --</option>
+                        <option value="faria-lima">Escritório Master - Faria Lima (R$ 59,90/h)</option>
+                        <option value="bull-market">Sala de Reunião Presidencial - Bull Market (R$ 89,90/h)</option>
+                        <option value="ibovespa-reuniao">Sala de Reunião Executiva - Ibovespa (R$ 89,90/h)</option>
+                        <option value="dow-jones">Sala de Treinamento - Dow Jones (R$ 100,00/h)</option>
+                        <option value="wall-street">Sala de Treinamento - Wall Street (R$ 150,00/h)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="data">Data da Reserva</label>
+                    <input type="date" id="data" required>
+                </div>
+                <div class="form-group">
+                    <label>Horário</label>
+                    <div class="time-grid">
+                        <div>
+                            <label for="horaInicio" style="font-weight: 400; font-size: 0.85rem;">Início</label>
+                            <input type="time" id="horaInicio" required>
+                        </div>
+                        <div>
+                            <label for="horaFim" style="font-weight: 400; font-size: 0.85rem;">Término</label>
+                            <input type="time" id="horaFim" required>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Calcular Orçamento</button>
+            </form>
+        </div>
+        <div id="resultado" class="result">
+            <h2>💰 Seu Orçamento</h2>
+            <div id="alertas"></div>
+            <div class="breakdown" id="breakdown"></div>
+            <div class="total">
+                <div class="total-label">Valor Total</div>
+                <div class="total-value" id="valorTotal">R$ 0,00</div>
+            </div>
+            <button onclick="verificarDisponibilidade()" class="btn btn-primary">✅ Verificar Disponibilidade</button>
+            <button onclick="tirarDuvida()" class="btn btn-secondary">💬 Tenho Dúvidas</button>
+        </div>
+        <div class="info-box">
+            <h3>ℹ️ Informações Importantes</h3>
+            <ul>
+                <li><strong>Segunda a Sexta:</strong> 08:00 - 19:00</li>
+                <li><strong>Sábado:</strong> 08:00 - 12:00</li>
+                <li><strong>Domingo:</strong> Fechado - Disponível apenas para eventos especiais (mínimo 5h)</li>
+                <li><strong>Domingo disponível:</strong> Bull Market, Ibovespa (Reunião), Dow Jones e Wall Street</li>
+                <li>Desconto progressivo: quanto mais horas, melhor o preço!</li>
+                <li>Reservas fora do horário e domingos têm custo adicional</li>
+            </ul>
+        </div>
+    </div>
+    <script>
+        const salas = {
+            'faria-lima': { nome: 'Escritório Master - Faria Lima', valor1h: 59.90, valorTurno5h: 249.90, valorDiaria10h: 480.00, tipo: 'escritorio', custoEnergiaFora: 50.00, disponivelDomingo: false },
+            'bull-market': { nome: 'Sala de Reunião Presidencial - Bull Market', valor1h: 89.90, valorTurno5h: 250.00, valorDiaria10h: 500.00, tipo: 'reuniao', custoEnergiaFora: 50.00, disponivelDomingo: true },
+            'ibovespa-reuniao': { nome: 'Sala de Reunião Executiva - Ibovespa', valor1h: 89.90, valorTurno5h: 250.00, valorDiaria10h: 500.00, tipo: 'reuniao', custoEnergiaFora: 50.00, disponivelDomingo: true },
+            'dow-jones': { nome: 'Sala de Treinamento - Dow Jones', valor1h: 100.00, valorTurno5h: 325.00, valorDiaria10h: 650.00, tipo: 'treinamento', custoEnergiaFora: 100.00, disponivelDomingo: true },
+            'wall-street': { nome: 'Sala de Treinamento - Wall Street', valor1h: 150.00, valorTurno5h: 500.00, valorDiaria10h: 900.00, tipo: 'treinamento', custoEnergiaFora: 100.00, disponivelDomingo: true }
+        };
+        const CUSTO_HORA_EXTRA_FUNCIONARIOS = 29.47;
+        let orcamentoAtual = null;
+        document.getElementById('data').min = new Date().toISOString().split('T')[0];
+        document.getElementById('orcamentoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calcularOrcamento();
+        });
+        function calcularOrcamento() {
+            const salaId = document.getElementById('sala').value;
+            const data = document.getElementById('data').value;
+            const horaInicio = document.getElementById('horaInicio').value;
+            const horaFim = document.getElementById('horaFim').value;
+            if (!salaId || !data || !horaInicio || !horaFim) { alert('Por favor, preencha todos os campos!'); return; }
+            const sala = salas[salaId];
+            const diaSemana = new Date(data + 'T12:00:00').getDay();
+            const [horaI, minI] = horaInicio.split(':').map(Number);
+            const [horaF, minF] = horaFim.split(':').map(Number);
+            const totalMinutos = (horaF * 60 + minF) - (horaI * 60 + minI);
+            if (totalMinutos <= 0) { alert('Horário de término deve ser após o horário de início!'); return; }
+            const totalHoras = totalMinutos / 60;
+            const alertas = [];
+            if (diaSemana === 0) {
+                if (!sala.disponivelDomingo) { alert('Esta sala não está disponível aos domingos. Escolha: Bull Market, Ibovespa (Reunião), Dow Jones ou Wall Street.'); return; }
+                if (totalHoras < 5) { alert('Aos domingos, a reserva mínima é de 5 horas.'); return; }
+            }
+            let inicioComercial, fimComercial;
+            if (diaSemana === 0) { inicioComercial = null; fimComercial = null; }
+            else if (diaSemana === 6) { inicioComercial = 8; fimComercial = 12; }
+            else { inicioComercial = 8; fimComercial = 19; }
+            let valorBase = 0;
+            const breakdown = [];
+            
+            if (totalHoras < 5) {
+                // MENOS DE 5H = hora avulsa SEM desconto
+                valorBase = sala.valor1h * totalHoras;
+                breakdown.push({ label: `Locação da sala (${totalHoras.toFixed(1)}h avulsa)`, valor: valorBase });
+            } 
+            else if (totalHoras < 10) {
+                // 5H a 9H = Turno + horas excedentes com 30% desconto
+                valorBase = sala.valorTurno5h;
+                breakdown.push({ label: 'Locação da sala (turno 5h)', valor: valorBase });
+                
+                const horasExcedentes = totalHoras - 5;
+                if (horasExcedentes > 0) {
+                    const valorHoraComDesconto = sala.valor1h * 0.7; // 30% desconto
+                    const valorExcedente = horasExcedentes * valorHoraComDesconto;
+                    breakdown.push({ label: `Horas excedentes (${horasExcedentes.toFixed(1)}h com 30% desconto)`, valor: valorExcedente });
+                    valorBase += valorExcedente;
+                }
+            } 
+            else {
+                // 10H ou MAIS = Diária + horas excedentes com 30% desconto
+                valorBase = sala.valorDiaria10h;
+                breakdown.push({ label: 'Locação da sala (diária 10h)', valor: valorBase });
+                
+                const horasExcedentes = totalHoras - 10;
+                if (horasExcedentes > 0) {
+                    const valorHoraComDesconto = sala.valor1h * 0.7; // 30% desconto
+                    const valorExcedente = horasExcedentes * valorHoraComDesconto;
+                    breakdown.push({ label: `Horas excedentes (${horasExcedentes.toFixed(1)}h com 30% desconto)`, valor: valorExcedente });
+                    valorBase += valorExcedente;
+                }
+            }
+            let valorTotal = valorBase, foraDoHorario = false, horasFora = 0;
+            if (diaSemana === 0) {
+                foraDoHorario = true;
+                horasFora = totalHoras;
+                alertas.push('⚠️ Reserva de domingo - Custo adicional aplicado em todas as horas');
+            } else {
+                const horaInicioDecimal = horaI + (minI / 60);
+                const horaFimDecimal = horaF + (minF / 60);
+                foraDoHorario = (horaInicioDecimal < inicioComercial) || (horaFimDecimal > fimComercial);
+                if (foraDoHorario) {
+                    if (horaInicioDecimal < inicioComercial) horasFora += Math.min(inicioComercial - horaInicioDecimal, totalHoras);
+                    if (horaFimDecimal > fimComercial) { const inicioDepoisExpediente = Math.max(horaInicioDecimal, fimComercial); horasFora += horaFimDecimal - inicioDepoisExpediente; }
+                    alertas.push(`⚠️ Reserva com ${horasFora.toFixed(1)}h fora do horário comercial`);
+                }
+            }
+            if (foraDoHorario) {
+                const custoEnergia = sala.custoEnergiaFora;
+                const custoHoraExtra = horasFora * CUSTO_HORA_EXTRA_FUNCIONARIOS;
+                const custoAdicionalTotal = custoEnergia + custoHoraExtra;
+                breakdown.push({ label: 'Custo adicional fora do expediente', valor: custoAdicionalTotal });
+                valorTotal += custoAdicionalTotal;
+            }
+            orcamentoAtual = { sala: sala.nome, data: formatarData(data), horaInicio, horaFim, totalHoras: totalHoras.toFixed(1), valorTotal: valorTotal.toFixed(2), breakdown, alertas };
+            exibirResultado();
+        }
+        function exibirResultado() {
+            const resultadoDiv = document.getElementById('resultado');
+            const breakdownDiv = document.getElementById('breakdown');
+            const alertasDiv = document.getElementById('alertas');
+            const valorTotalDiv = document.getElementById('valorTotal');
+            alertasDiv.innerHTML = '';
+            if (orcamentoAtual.alertas.length > 0) orcamentoAtual.alertas.forEach(alerta => { alertasDiv.innerHTML += `<div class="alert">${alerta}</div>`; });
+            breakdownDiv.innerHTML = '';
+            orcamentoAtual.breakdown.forEach(item => { breakdownDiv.innerHTML += `<div class="breakdown-item"><span class="breakdown-label">${item.label}</span><span class="breakdown-value">R$ ${item.valor.toFixed(2)}</span></div>`; });
+            valorTotalDiv.textContent = `R$ ${orcamentoAtual.valorTotal}`;
+            resultadoDiv.classList.add('show');
+            resultadoDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        function verificarDisponibilidade() {
+            if (!orcamentoAtual) return;
+            const mensagem = `Olá! Gostaria de verificar disponibilidade:%0A%0A📍 *Sala:* ${orcamentoAtual.sala}%0A📅 *Data:* ${orcamentoAtual.data}%0A🕐 *Horário:* ${orcamentoAtual.horaInicio} às ${orcamentoAtual.horaFim} (${orcamentoAtual.totalHoras}h)%0A💰 *Valor orçado:* R$ ${orcamentoAtual.valorTotal}%0A%0APode confirmar a disponibilidade?`;
+            window.open(`https://wa.me/5598984100895?text=${mensagem}`, '_blank');
+        }
+        function tirarDuvida() {
+            if (!orcamentoAtual) { window.open(`https://wa.me/5598984100895?text=Olá! Estou no orçamento automático e tenho algumas dúvidas...`, '_blank'); return; }
+            const mensagem = `Olá! Estou fazendo um orçamento e tenho dúvidas:%0A%0A📍 *Sala:* ${orcamentoAtual.sala}%0A📅 *Data:* ${orcamentoAtual.data}%0A🕐 *Horário:* ${orcamentoAtual.horaInicio} às ${orcamentoAtual.horaFim}%0A💰 *Valor calculado:* R$ ${orcamentoAtual.valorTotal}%0A%0APoderia me ajudar?`;
+            window.open(`https://wa.me/5598984100895?text=${mensagem}`, '_blank');
+        }
+        function formatarData(data) {
+            const [ano, mes, dia] = data.split('-');
+            const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+            const dataObj = new Date(data + 'T12:00:00');
+            const diaSemana = diasSemana[dataObj.getDay()];
+            return `${diaSemana}, ${dia}/${mes}/${ano}`;
+        }
+    </script>
+</body>
+</html>
